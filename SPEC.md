@@ -113,7 +113,8 @@ UX: responsivo mobile-first (uso diário é no celular), dark mode, navegação 
 - **Segurança**: senhas com argon2; cookies httpOnly/secure/sameSite; toda query filtrada por workspace do usuário autenticado (isolamento multi-tenant testado); rate limit no login; validação Zod em toda entrada; CSRF protegido pelo framework.
 - **Privacidade**: nenhuma telemetria; dados só no banco do usuário; exportação e exclusão total (LGPD).
 - **Qualidade**: TypeScript strict; testes unitários da lógica de domínio (parcelas, faturas, recorrência, consolidação) e testes e2e dos fluxos críticos; CI no GitHub Actions (lint + typecheck + testes).
-- **Deploy**: `docker compose up` sobe app + Postgres; migrations automáticas na inicialização; seed opcional com dados de demonstração.
+- **Deploy**: `docker compose up` sobe app + Postgres; migrations automáticas na inicialização; seed opcional com dados de demonstração. Caminho alternativo gratuito (recomendado para não-técnicos): botão **"Deploy to Vercel"** + Neon Postgres (tiers gratuitos), com `prisma migrate deploy` no build e envs `DATABASE_URL` (pooled) / `DIRECT_DATABASE_URL` (migrations).
+- **Distribuição self-service**: cada pessoa roda a própria instância e é dona dos próprios dados — não existe instância central de produção. O autor mantém apenas uma **instância demo pública** com dados fictícios (`DEMO_MODE=1`: banner "não insira dados reais", reset automático diário via cron).
 - **Open source**: LICENSE MIT, README com screenshots, CONTRIBUTING.md, issue templates, conventional commits.
 
 ## 7. Stack
@@ -132,4 +133,4 @@ UX: responsivo mobile-first (uso diário é no celular), dark mode, navegação 
 
 ## 8. Fora de escopo da v1
 
-Apps nativos mobile, multi-moeda com câmbio, conciliação via Open Finance no core, contabilidade formal PJ (plano de contas contábil, DRE fiscal), boletos/pagamentos. O app **organiza e informa**; não movimenta dinheiro.
+Apps nativos mobile, multi-moeda com câmbio, conciliação via Open Finance no core, contabilidade formal PJ (plano de contas contábil, DRE fiscal), boletos/pagamentos, **serviço hospedado central (SaaS)** — a distribuição é sempre self-service. O app **organiza e informa**; não movimenta dinheiro.

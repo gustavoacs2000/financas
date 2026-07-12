@@ -140,12 +140,18 @@ Leia CLAUDE.md e SPEC.md (seção 6). Prepare o lançamento:
 3. Revisão de segurança: checar escopo de workspace em TODAS as server actions,
    headers de segurança, rate limits. Liste o que encontrar e corrija.
 4. Suite e2e dos fluxos críticos completa e verde no CI.
-5. README com screenshots, badges, instruções de deploy; CONTRIBUTING.md;
+5. README com screenshots, badges, instruções de deploy (Docker e Vercel
+   1-clique) e nota LGPD (dados só na instância do usuário); CONTRIBUTING.md;
    issue templates; CHANGELOG inicial v0.1.0.
-6. Varredura final: TODOs esquecidos, strings fora do i18n, erros de console.
+6. Deploy gratuito na Vercel: build com prisma migrate deploy, envs
+   DATABASE_URL (pooled) + DIRECT_DATABASE_URL (Neon), botão "Deploy to
+   Vercel" no README testado de ponta a ponta.
+7. Instância demo pública: DEMO_MODE=1 exibe banner "não insira dados reais",
+   usa o seed de demonstração (item 2) e reseta diariamente via Vercel Cron.
+8. Varredura final: TODOs esquecidos, strings fora do i18n, erros de console.
 ```
 
-**Aceite:** `git clone && docker compose up` → app funcionando; CI verde; repo apresentável para receber contribuidores.
+**Aceite:** `git clone && docker compose up` → app funcionando; botão "Deploy to Vercel" sobe uma instância funcional; demo pública no ar com reset diário; CI verde; repo apresentável para receber contribuidores.
 
 ---
 
