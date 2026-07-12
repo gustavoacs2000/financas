@@ -1,0 +1,20 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: grana
+      POSTGRES_PASSWORD: grana
+      POSTGRES_DB: grana
+    ports:
+      - '5432:5432'
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U grana -d grana']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  db-data:

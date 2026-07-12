@@ -1,0 +1,325 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------- Enums ----------
+
+enum WorkspaceType {
+  PERSONAL
+  BUSINESS
+}
+
+enum MemberRole {
+  OWNER
+  EDITOR
+  VIEWER
+}
+
+enum AccountType {
+  CHECKING
+  SAVINGS
+  WALLET
+  INVESTMENT
+  CREDIT_CARD
+}
+
+enum CategoryKind {
+  INCOME
+  EXPENSE
+}
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+  TRANSFER
+}
+
+enum TransactionStatus {
+  PENDING
+  CLEARED
+}
+
+enum RecurrenceFrequency {
+  WEEKLY
+  MONTHLY
+  YEARLY
+}
+
+enum InvoiceStatus {
+  OPEN
+  CLOSED
+  PAID
+}
+
+// ---------- Models ----------
+
+model User {
+  id           String  @id @default(cuid())
+  email        String  @unique
+  passwordHash String
+  name         String
+  locale       String  @default("pt-BR")
+  theme        String  @default("system")
+
+  ownedWorkspaces Workspace[]
+  memberships     WorkspaceMember[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Workspace {
+  id       String        @id @default(cuid())
+  name     String
+  type     WorkspaceType
+  currency String        @default("BRL")
+  // Calendar logic (months, closing days) is interpreted in this timezone.
+  timezone String        @default("America/Sao_Paulo")
+  ownerId  String
+  owner    User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  members      WorkspaceMember[]
+  accounts     Account[]
+  categories   Category[]
+  transactions Transaction[]
+  recurrences  Recurrence[]
+  budgets      Budget[]
+  goals        Goal[]
+  importRules  ImportRule[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([ownerId])
+}
+
+// [v2] Workspace sharing with roles.
+model WorkspaceMember {
+  id          String     @id @default(cuid())
+  workspaceId String
+  workspace   Workspace  @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role        MemberRole
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([workspaceId, userId])
+  @@index([userId])
+}
+
+model Account {
+  id                  String      @id @default(cuid())
+  workspaceId         String
+  workspace           Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  name                String
+  type                AccountType
+  // Current balance is ALWAYS derived: initialBalanceCents + sum of transactions.
+  initialBalanceCents Int         @default(0)
+  archived            Boolean     @default(false)
+
+  // Credit card only:
+  closingDay Int?
+  dueDay     Int?
+  limitCents Int?
+
+  transactions Transaction[]
+  invoices     Invoice[]
+  recurrences  Recurrence[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([workspaceId])
+}
+
+model Category {
+  id          String       @id @default(cuid())
+  workspaceId String
+  workspace   Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  name        String
+  icon        String?
+  color       String?
+  kind        CategoryKind
+  // Two-level hierarchy: a category with parentId is a subcategory.
+  parentId    String?
+  parent      Category?    @relation("CategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children    Category[]   @relation("CategoryTree")
+  archived    Boolean      @default(false)
+
+  transactions Transaction[]
+  recurrences  Recurrence[]
+  budgets      Budget[]
+  importRules  ImportRule[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([workspaceId])
+  @@index([parentId])
+}
+
+model Transaction {
+  id          String            @id @default(cuid())
+  workspaceId String
+  workspace   Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  accountId   String
+  account     Account           @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  categoryId  String?
+  category    Category?         @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  type        TransactionType
+  // Always integer cents. EXPENSE/INCOME store positive values; sign is derived from type.
+  amountCents Int
+  date        DateTime
+  description String
+  status      TransactionStatus @default(CLEARED)
+  notes       String?
+  tags        String[]          @default([])
+
+  // Transfers: the two legs (out/in) share the same transferGroupId.
+  transferGroupId String?
+
+  // Installments: the N legs share installmentGroupId; index is 1-based.
+  installmentGroupId String?
+  installmentIndex   Int?
+  installmentTotal   Int?
+
+  recurrenceId String?
+  recurrence   Recurrence? @relation(fields: [recurrenceId], references: [id], onDelete: SetNull)
+
+  invoiceId String?
+  invoice   Invoice? @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+
+  goalContribution GoalContribution?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([workspaceId, date])
+  @@index([accountId, date])
+  @@index([categoryId])
+  @@index([transferGroupId])
+  @@index([installmentGroupId])
+  @@index([recurrenceId])
+  @@index([invoiceId])
+}
+
+model Recurrence {
+  id          String    @id @default(cuid())
+  workspaceId String
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  // Template for materialized transactions:
+  accountId   String
+  account     Account         @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  categoryId  String?
+  category    Category?       @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  type        TransactionType
+  amountCents Int
+  description String
+  notes       String?
+  tags        String[]        @default([])
+
+  frequency   RecurrenceFrequency
+  interval    Int                 @default(1)
+  nextRunDate DateTime
+  endDate     DateTime?
+
+  transactions Transaction[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([workspaceId])
+  @@index([nextRunDate])
+}
+
+// Credit card invoice. totalCents is derived from linked transactions (never stored).
+model Invoice {
+  id             String        @id @default(cuid())
+  accountId      String
+  account        Account       @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  // Budget/invoice month key, e.g. "2026-07".
+  referenceMonth String
+  closingDate    DateTime
+  dueDate        DateTime
+  status         InvoiceStatus @default(OPEN)
+
+  transactions Transaction[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([accountId, referenceMonth])
+  @@index([accountId])
+}
+
+model Budget {
+  id          String    @id @default(cuid())
+  workspaceId String
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  categoryId  String
+  category    Category  @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  // Month key in the workspace timezone, e.g. "2026-07".
+  month       String
+  limitCents  Int
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([workspaceId, categoryId, month])
+  @@index([workspaceId, month])
+}
+
+model Goal {
+  id          String    @id @default(cuid())
+  workspaceId String
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  name        String
+  targetCents Int
+  deadline    DateTime
+  archived    Boolean   @default(false)
+
+  contributions GoalContribution[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([workspaceId])
+}
+
+model GoalContribution {
+  id            String       @id @default(cuid())
+  goalId        String
+  goal          Goal         @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  amountCents   Int
+  date          DateTime
+  transactionId String?      @unique
+  transaction   Transaction? @relation(fields: [transactionId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([goalId])
+}
+
+// [v1] Text-based auto-categorization rules for imports.
+model ImportRule {
+  id          String    @id @default(cuid())
+  workspaceId String
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  pattern     String
+  categoryId  String
+  category    Category  @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([workspaceId])
+}
