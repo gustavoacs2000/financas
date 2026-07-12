@@ -66,11 +66,29 @@ model User {
   locale       String  @default("pt-BR")
   theme        String  @default("system")
 
-  ownedWorkspaces Workspace[]
-  memberships     WorkspaceMember[]
+  ownedWorkspaces    Workspace[]
+  memberships        WorkspaceMember[]
+  passwordResetCodes PasswordResetCode[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+// One-time 6-digit code e-mailed to the user for password reset.
+// Only the sha256 hash is stored; codes expire and allow few attempts.
+model PasswordResetCode {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  codeHash   String
+  expiresAt  DateTime
+  attempts   Int       @default(0)
+  consumedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
 }
 
 model Workspace {

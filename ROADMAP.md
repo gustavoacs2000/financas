@@ -124,7 +124,7 @@ Leia CLAUDE.md e SPEC.md (3.8, 3.9). Implemente:
    na criação manual.
 3. Exportar todos os dados do usuário (JSON e CSVs zipados).
 4. Excluir conta com todos os dados (confirmação forte) — LGPD.
-5. Recuperação de senha por SMTP configurável e login Google opcional via env.
+5. Login Google opcional via env. (Recuperação de senha por código via SMTP já foi implementada na Fase 1.)
 Unit tests do parser OFX e da detecção de duplicatas.
 ```
 

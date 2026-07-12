@@ -1,6 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import Link from 'next/link';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
@@ -46,7 +47,15 @@ export function LoginForm() {
         )}
       </div>
       <div className="flex flex-col gap-2">
-        <Label htmlFor="password">{t.auth.login.password}</Label>
+        <div className="flex items-center justify-between">
+          <Label htmlFor="password">{t.auth.login.password}</Label>
+          <Link
+            href="/recuperar-senha"
+            className="text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"
+          >
+            {t.auth.forgotPassword}
+          </Link>
+        </div>
         <Input
           id="password"
           type="password"

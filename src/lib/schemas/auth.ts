@@ -19,5 +19,17 @@ export const registerSchema = z.object({
   password: z.string().min(8, t.validation.passwordMin).max(200),
 });
 
+export const requestResetSchema = z.object({
+  email: emailSchema,
+});
+
+export const resetPasswordSchema = z.object({
+  email: emailSchema,
+  code: z.string().regex(/^\d{6}$/, t.validation.codeFormat),
+  password: z.string().min(8, t.validation.passwordMin).max(200),
+});
+
 export type LoginInput = z.infer<typeof loginSchema>;
 export type RegisterInput = z.infer<typeof registerSchema>;
+export type RequestResetInput = z.infer<typeof requestResetSchema>;
+export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;

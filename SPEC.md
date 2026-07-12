@@ -25,7 +25,7 @@ Legenda: **[MVP]** = fases 0–6 do roadmap; **[v1]** = fases 7–8; **[v2]** = 
 - [MVP] Cadastro/login com e-mail e senha (hash argon2/bcrypt); sessão via cookie seguro.
 - [MVP] Ao registrar, cria automaticamente workspace "Pessoal" (PF).
 - [v1] Login com Google (opcional, configurável por env var).
-- [v1] Recuperação de senha por e-mail (SMTP configurável).
+- [MVP] Recuperação de senha por código de 6 dígitos enviado por e-mail (SMTP configurável; sem SMTP em dev, o código sai no console do servidor). *(antecipado da v1 — implementado junto à Fase 1)*
 - [v2] 2FA (TOTP).
 
 ### 3.2 Contas

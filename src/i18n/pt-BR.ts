@@ -45,6 +45,34 @@ export const ptBR = {
       loginLink: 'Entrar',
     },
     signOut: 'Sair',
+    forgotPassword: 'Esqueci minha senha',
+    reset: {
+      title: 'Recuperar senha',
+      subtitle: 'Enviaremos um código de 6 dígitos para o seu e-mail',
+      email: 'E-mail',
+      sendCode: 'Enviar código',
+      sending: 'Enviando…',
+      codeSent:
+        'Se o e-mail estiver cadastrado, você receberá um código em instantes.',
+      code: 'Código',
+      codePlaceholder: '000000',
+      newPassword: 'Nova senha',
+      newPasswordHint: 'Mínimo de 8 caracteres',
+      submit: 'Redefinir senha',
+      submitting: 'Redefinindo…',
+      resend: 'Reenviar código',
+      backToLogin: 'Voltar para o login',
+      emailSubject: 'Grana — código de recuperação de senha',
+      emailBody: (code: string) =>
+        `Seu código de recuperação de senha é: ${code}\n\n` +
+        'Ele expira em 15 minutos. Se você não pediu a redefinição, ignore este e-mail.',
+      errors: {
+        invalidCode:
+          'Código inválido ou expirado. Verifique e tente novamente.',
+        tooManyRequests:
+          'Muitas solicitações. Aguarde alguns minutos e tente novamente.',
+      },
+    },
     errors: {
       invalidCredentials: 'E-mail ou senha incorretos.',
       emailTaken: 'Já existe uma conta com este e-mail.',
@@ -84,6 +112,7 @@ export const ptBR = {
     nameMin: 'Informe seu nome',
     passwordMin: 'A senha deve ter pelo menos 8 caracteres',
     workspaceNameMin: 'Informe um nome para o workspace',
+    codeFormat: 'Informe o código de 6 dígitos',
   },
   home: {
     title: 'Bem-vindo ao Grana',
