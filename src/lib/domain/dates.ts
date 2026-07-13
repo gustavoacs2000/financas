@@ -55,3 +55,20 @@ export function addDays(date: Date, days: number): Date {
   result.setUTCDate(result.getUTCDate() + days);
   return result;
 }
+
+/** Shifts a "YYYY-MM" month key by `months` (negative goes back). */
+export function shiftMonthKey(month: string, months: number): string {
+  const [year, monthNumber] = month.split('-').map(Number);
+  return monthKey(addMonthsAnchored(utcDate(year, monthNumber, 1), months, 1));
+}
+
+/** First day of the "YYYY-MM" month as a stored calendar date (UTC midnight). */
+export function monthStart(month: string): Date {
+  return new Date(`${month}-01T00:00:00.000Z`);
+}
+
+/** Calendar "today" in a timezone, at UTC midnight (domain rule 8). */
+export function calendarToday(timezone: string, now: Date = new Date()): Date {
+  const day = now.toLocaleDateString('en-CA', { timeZone: timezone });
+  return new Date(`${day}T00:00:00.000Z`);
+}

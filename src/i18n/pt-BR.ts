@@ -375,6 +375,57 @@ export const ptBR = {
       noBankAccount: 'Crie uma conta (não cartão) para pagar a fatura.',
     },
   },
+  budgets: {
+    title: 'Orçamentos',
+    subtitle: 'Limites mensais de gasto por categoria',
+    empty:
+      'Nenhum orçamento neste mês. Defina um limite por categoria ou copie o orçamento do mês anterior.',
+    new: 'Novo orçamento',
+    edit: 'Editar orçamento',
+    copyPrevious: 'Copiar do mês anterior',
+    copying: 'Copiando…',
+    previousMonth: 'Mês anterior',
+    nextMonth: 'Próximo mês',
+    includesSubcategories:
+      'O gasto considera a categoria e as suas subcategorias.',
+    progressLabel: (category: string) => `Progresso do orçamento: ${category}`,
+    spentOf: (spent: string, limit: string) => `${spent} de ${limit}`,
+    remaining: (amount: string) => `Resta ${amount}`,
+    overBy: (amount: string) => `Estourou ${amount}`,
+    states: {
+      ok: 'Ok',
+      warning: 'Atenção',
+      over: 'Estourado',
+    },
+    totals: {
+      budgeted: 'Orçado',
+      spent: 'Gasto',
+      remaining: 'Disponível',
+    },
+    form: {
+      category: 'Categoria',
+      limit: 'Limite mensal',
+      limitPlaceholder: '0,00',
+      submitCreate: 'Definir orçamento',
+      submitSave: 'Salvar',
+      submitting: 'Salvando…',
+      cancel: 'Cancelar',
+    },
+    actions: {
+      edit: 'Editar',
+      delete: 'Remover',
+      deleteTitle: 'Remover orçamento',
+      deleteDescription:
+        'O limite deste mês para a categoria será removido. As transações não são afetadas.',
+    },
+    errors: {
+      notFound: 'Orçamento não encontrado.',
+      invalidCategory: 'Categoria inválida.',
+      nothingToCopy: 'Não há orçamentos no mês anterior para copiar.',
+      allCategoriesBudgeted:
+        'Todas as categorias de despesa já têm orçamento neste mês.',
+    },
+  },
   validation: {
     required: 'Campo obrigatório',
     email: 'E-mail inválido',

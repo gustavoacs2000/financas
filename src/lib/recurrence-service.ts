@@ -1,16 +1,11 @@
 import { db } from '@/lib/db';
+import { calendarToday } from '@/lib/domain/dates';
 import { occurrencesUntil } from '@/lib/domain/recurrence';
 import { invoiceIdFor } from '@/lib/invoice-service';
 
 interface WorkspaceRef {
   id: string;
   timezone: string;
-}
-
-/** Calendar "today" in the workspace timezone, at UTC midnight (rule 8). */
-function todayIn(timezone: string): Date {
-  const day = new Date().toLocaleDateString('en-CA', { timeZone: timezone });
-  return new Date(`${day}T00:00:00.000Z`);
 }
 
 /**
@@ -21,7 +16,7 @@ function todayIn(timezone: string): Date {
 export async function materializeDueRecurrences(
   workspace: WorkspaceRef,
 ): Promise<void> {
-  const today = todayIn(workspace.timezone);
+  const today = calendarToday(workspace.timezone);
 
   const due = await db.recurrence.findMany({
     where: { workspaceId: workspace.id, nextRunDate: { lte: today } },
