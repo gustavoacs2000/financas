@@ -248,6 +248,9 @@ model Recurrence {
   interval    Int                 @default(1)
   nextRunDate DateTime
   endDate     DateTime?
+  // Day-of-month anchor for MONTHLY/YEARLY: keeps "day 31" recurrences on
+  // the 31st after passing through short months (clamped, never drifts).
+  anchorDay   Int?
 
   transactions Transaction[]
 
