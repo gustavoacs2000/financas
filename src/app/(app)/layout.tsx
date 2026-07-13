@@ -6,6 +6,7 @@ import { Sidebar } from '@/components/sidebar';
 import { QuickCreateTransaction } from '@/components/transactions/quick-create';
 import { auth } from '@/lib/auth';
 import { loadPickerData } from '@/lib/picker-data';
+import { materializeDueRecurrences } from '@/lib/recurrence-service';
 import { getCurrentWorkspace, listUserWorkspaces } from '@/lib/workspaces';
 
 export default async function AppLayout({
@@ -18,6 +19,8 @@ export default async function AppLayout({
 
   const workspaces = await listUserWorkspaces();
   const currentWorkspace = await getCurrentWorkspace(workspaces);
+  // Due recurrences become PENDING transactions when the app opens.
+  if (currentWorkspace) await materializeDueRecurrences(currentWorkspace);
   const pickers = currentWorkspace
     ? await loadPickerData(currentWorkspace.id)
     : { accounts: [], categories: [] };
@@ -45,6 +48,7 @@ export default async function AppLayout({
           workspaceId={currentWorkspace.id}
           accounts={pickers.accounts}
           categories={pickers.categories}
+          workspaces={workspaces.map(({ id, name }) => ({ id, name }))}
         />
       )}
     </div>
