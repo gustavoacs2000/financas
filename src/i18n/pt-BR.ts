@@ -146,6 +146,7 @@ export const ptBR = {
       confirmDelete: 'Excluir',
       cancel: 'Cancelar',
     },
+    invoicesLink: 'Faturas',
     errors: {
       hasTransactions:
         'Esta conta tem transações. Arquive-a em vez de excluir.',
@@ -258,8 +259,31 @@ export const ptBR = {
       submitting: 'Salvando…',
       cancel: 'Cancelar',
     },
+    pagination: {
+      previous: 'Anterior',
+      next: 'Próxima',
+      page: (page: number, totalPages: number) =>
+        `Página ${page} de ${totalPages}`,
+    },
+    quickCreateHint: 'Pressione "n" para criar uma transação',
+    fixasLink: 'Fixas',
+    installments: {
+      label: 'Parcelar em',
+      none: 'À vista',
+      times: (n: number) => `${n}x`,
+      hint: 'O valor informado é o total da compra; o resto dos centavos fica na 1ª parcela.',
+    },
+    scope: {
+      label: 'Aplicar em',
+      one: 'Só esta parcela',
+      future: 'Esta e as futuras',
+      deleteTitle: 'Excluir parcela',
+      deleteDescription:
+        'Esta transação faz parte de um parcelamento. O que deseja excluir?',
+    },
     actions: {
       edit: 'Editar',
+      confirm: 'Confirmar',
       delete: 'Excluir',
       deleteTitle: 'Excluir transação',
       deleteDescription: 'A transação será excluída permanentemente.',
@@ -268,19 +292,87 @@ export const ptBR = {
       confirmDelete: 'Excluir',
       cancel: 'Cancelar',
     },
-    pagination: {
-      previous: 'Anterior',
-      next: 'Próxima',
-      page: (page: number, totalPages: number) =>
-        `Página ${page} de ${totalPages}`,
+    form2: {
+      toWorkspace: 'Workspace de destino',
+      crossWorkspaceHint:
+        'Contas de transferências entre workspaces não podem ser alteradas.',
     },
-    quickCreateHint: 'Pressione "n" para criar uma transação',
     errors: {
       notFound: 'Transação não encontrada.',
       invalidAccount: 'Conta inválida.',
       invalidCategory: 'Categoria inválida.',
       sameAccounts: 'Escolha contas diferentes para a transferência.',
       invalidAmount: 'Informe um valor válido maior que zero.',
+      invalidInstallments: 'Informe de 1 a 72 parcelas.',
+    },
+  },
+  recurrences: {
+    title: 'Fixas',
+    subtitle:
+      'Receitas e despesas recorrentes. As próximas ocorrências entram como pendentes automaticamente.',
+    new: 'Nova fixa',
+    edit: 'Editar fixa',
+    empty: 'Nenhuma fixa cadastrada.',
+    nextRun: 'Próximo lançamento',
+    endedBadge: 'Encerrada',
+    frequency: {
+      label: 'Frequência',
+      WEEKLY: 'Semanal',
+      MONTHLY: 'Mensal',
+      YEARLY: 'Anual',
+    },
+    every: (interval: number, unit: string) =>
+      interval === 1 ? unit : `A cada ${interval} ${unit.toLowerCase()}s`,
+    form: {
+      startDate: 'Primeiro lançamento',
+      endDate: 'Termina em (opcional)',
+      interval: 'Intervalo',
+      submitCreate: 'Criar fixa',
+      submitSave: 'Salvar',
+      submitting: 'Salvando…',
+      cancel: 'Cancelar',
+    },
+    actions: {
+      delete: 'Excluir',
+      deleteTitle: 'Excluir fixa',
+      deleteDescription:
+        'A fixa deixará de gerar novos lançamentos. As transações já criadas são mantidas.',
+    },
+    errors: {
+      notFound: 'Fixa não encontrada.',
+    },
+  },
+  invoices: {
+    title: 'Faturas',
+    back: 'Voltar para contas',
+    empty:
+      'Nenhuma fatura ainda. Lançamentos no cartão criam faturas automaticamente.',
+    status: {
+      OPEN: 'Aberta',
+      CLOSED: 'Fechada',
+      PAID: 'Paga',
+    },
+    closes: 'Fecha em',
+    due: 'Vence em',
+    total: 'Total da fatura',
+    itemCount: (n: number) => (n === 1 ? '1 lançamento' : `${n} lançamentos`),
+    limit: 'Limite',
+    pay: {
+      button: 'Pagar fatura',
+      title: 'Pagar fatura',
+      description:
+        'O pagamento é uma transferência de uma conta para o cartão.',
+      fromAccount: 'Pagar com a conta',
+      amount: 'Valor',
+      submit: 'Pagar',
+      submitting: 'Pagando…',
+      paymentDescription: (referenceMonth: string) =>
+        `Pagamento da fatura ${referenceMonth}`,
+    },
+    errors: {
+      notFound: 'Fatura não encontrada.',
+      notCard: 'Esta conta não é um cartão de crédito.',
+      noBankAccount: 'Crie uma conta (não cartão) para pagar a fatura.',
     },
   },
   validation: {

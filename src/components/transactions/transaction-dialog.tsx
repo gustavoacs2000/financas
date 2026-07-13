@@ -1,7 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 
 import { Button } from '@/components/ui/button';
@@ -19,15 +19,22 @@ import { Textarea } from '@/components/ui/textarea';
 import { t } from '@/i18n/pt-BR';
 import {
   createTransactionAction,
+  listWorkspaceAccountsAction,
   updateTransactionAction,
 } from '@/lib/actions/transactions';
 import {
   transactionSchema,
   type TransactionInput,
+  type UpdateScope,
 } from '@/lib/schemas/transaction';
 import { cn } from '@/lib/utils';
 
 export interface AccountPickerOption {
+  id: string;
+  name: string;
+}
+
+export interface WorkspacePickerOption {
   id: string;
   name: string;
 }
@@ -52,6 +59,10 @@ export interface TransactionFormValues {
   categoryId: string;
   fromAccountId: string;
   toAccountId: string;
+  installmentIndex?: number | null;
+  installmentTotal?: number | null;
+  /** Transfer whose legs live in different workspaces. */
+  crossWorkspace?: boolean;
 }
 
 /** Today as "YYYY-MM-DD" in the user's local timezone. */
@@ -65,6 +76,7 @@ export function TransactionDialog({
   workspaceId,
   accounts,
   categories,
+  workspaces = [],
   transaction,
   open,
   onOpenChange,
@@ -72,31 +84,42 @@ export function TransactionDialog({
   workspaceId: string;
   accounts: AccountPickerOption[];
   categories: CategoryPickerOption[];
+  /** All workspaces the user can transfer into (incl. the current one). */
+  workspaces?: WorkspacePickerOption[];
   transaction?: TransactionFormValues;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
   const [serverError, setServerError] = useState<string | null>(null);
+  const [scope, setScope] = useState<UpdateScope>('one');
   const editing = !!transaction;
+  const isInstallment = !!transaction?.installmentTotal;
+  const crossWorkspace = !!transaction?.crossWorkspace;
 
   const defaultValues: TransactionInput & {
     accountId: string;
     categoryId: string;
     fromAccountId: string;
     toAccountId: string;
-  } = transaction ?? {
-    type: 'EXPENSE',
-    description: '',
-    amount: '',
-    date: today(),
-    cleared: true,
-    notes: '',
-    tags: '',
-    accountId: accounts[0]?.id ?? '',
-    categoryId: '',
-    fromAccountId: accounts[0]?.id ?? '',
-    toAccountId: accounts[1]?.id ?? '',
-  };
+    toWorkspaceId: string;
+    installments: string;
+  } = transaction
+    ? { toWorkspaceId: '', installments: '', ...transaction }
+    : {
+        type: 'EXPENSE',
+        description: '',
+        amount: '',
+        date: today(),
+        cleared: true,
+        notes: '',
+        tags: '',
+        accountId: accounts[0]?.id ?? '',
+        categoryId: '',
+        fromAccountId: accounts[0]?.id ?? '',
+        toAccountId: accounts[1]?.id ?? '',
+        toWorkspaceId: '',
+        installments: '',
+      };
 
   const {
     register,
@@ -114,10 +137,38 @@ export function TransactionDialog({
   // Union error shapes: pull the variant-specific fields loosely.
   const fieldErrors = errors as Partial<
     Record<
-      'accountId' | 'categoryId' | 'fromAccountId' | 'toAccountId',
+      | 'accountId'
+      | 'categoryId'
+      | 'fromAccountId'
+      | 'toAccountId'
+      | 'installments',
       { message?: string }
     >
   >;
+
+  // Destination workspace for transfers: '' = current workspace.
+  const toWorkspaceId =
+    (useWatch({ control, name: 'toWorkspaceId' as never }) as string) ?? '';
+  const [destAccounts, setDestAccounts] =
+    useState<AccountPickerOption[]>(accounts);
+  useEffect(() => {
+    let cancelled = false;
+    async function load() {
+      if (!toWorkspaceId || toWorkspaceId === workspaceId) {
+        setDestAccounts(accounts);
+        return;
+      }
+      const fetched = await listWorkspaceAccountsAction(toWorkspaceId);
+      if (!cancelled) {
+        setDestAccounts(fetched);
+        setValue('toAccountId', fetched[0]?.id ?? '');
+      }
+    }
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, [toWorkspaceId, workspaceId, accounts, setValue]);
 
   /** Category options for the current kind: parents, then their children. */
   const categoryOptions = categories
@@ -130,13 +181,19 @@ export function TransactionDialog({
   const onSubmit = handleSubmit(async (values) => {
     setServerError(null);
     const result = transaction
-      ? await updateTransactionAction(workspaceId, transaction.id, values)
+      ? await updateTransactionAction(
+          workspaceId,
+          transaction.id,
+          values,
+          scope,
+        )
       : await createTransactionAction(workspaceId, values);
     if (result.error) {
       setServerError(result.error);
       return;
     }
     reset();
+    setScope('one');
     onOpenChange(false);
   });
 
@@ -146,6 +203,7 @@ export function TransactionDialog({
       onOpenChange={(next) => {
         if (!next) reset();
         setServerError(null);
+        setScope('one');
         onOpenChange(next);
       }}
     >
@@ -156,11 +214,7 @@ export function TransactionDialog({
           </DialogTitle>
         </DialogHeader>
         <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
-          <fieldset
-            className="grid grid-cols-3 gap-1 rounded-lg border p-1"
-            // A transfer stays a transfer; an entry stays income/expense.
-            disabled={editing && transaction.type === 'TRANSFER'}
-          >
+          <fieldset className="grid grid-cols-3 gap-1 rounded-lg border p-1">
             <legend className="sr-only">{t.transactions.filters.type}</legend>
             {TYPE_OPTIONS.map((option) => (
               <button
@@ -236,71 +290,129 @@ export function TransactionDialog({
           </div>
 
           {isTransfer ? (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="tx-from">
-                  {t.transactions.form.fromAccount}
-                </Label>
-                <NativeSelect id="tx-from" {...register('fromAccountId')}>
-                  {accounts.map((account) => (
-                    <option key={account.id} value={account.id}>
-                      {account.name}
-                    </option>
-                  ))}
-                </NativeSelect>
-              </div>
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="tx-to">{t.transactions.form.toAccount}</Label>
-                <NativeSelect
-                  id="tx-to"
-                  aria-invalid={!!fieldErrors.toAccountId}
-                  {...register('toAccountId')}
-                >
-                  {accounts.map((account) => (
-                    <option key={account.id} value={account.id}>
-                      {account.name}
-                    </option>
-                  ))}
-                </NativeSelect>
-                {fieldErrors.toAccountId && (
-                  <p role="alert" className="text-sm text-destructive">
-                    {fieldErrors.toAccountId.message}
-                  </p>
+            crossWorkspace ? (
+              <p className="text-xs text-muted-foreground">
+                {t.transactions.form2.crossWorkspaceHint}
+              </p>
+            ) : (
+              <>
+                {!editing && workspaces.length > 1 && (
+                  <div className="flex flex-col gap-2">
+                    <Label htmlFor="tx-to-workspace">
+                      {t.transactions.form2.toWorkspace}
+                    </Label>
+                    <NativeSelect
+                      id="tx-to-workspace"
+                      {...register('toWorkspaceId' as never)}
+                    >
+                      {workspaces.map((workspace) => (
+                        <option
+                          key={workspace.id}
+                          value={
+                            workspace.id === workspaceId ? '' : workspace.id
+                          }
+                        >
+                          {workspace.name}
+                        </option>
+                      ))}
+                    </NativeSelect>
+                  </div>
                 )}
-              </div>
-            </div>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="flex flex-col gap-2">
+                    <Label htmlFor="tx-from">
+                      {t.transactions.form.fromAccount}
+                    </Label>
+                    <NativeSelect id="tx-from" {...register('fromAccountId')}>
+                      {accounts.map((account) => (
+                        <option key={account.id} value={account.id}>
+                          {account.name}
+                        </option>
+                      ))}
+                    </NativeSelect>
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    <Label htmlFor="tx-to">
+                      {t.transactions.form.toAccount}
+                    </Label>
+                    <NativeSelect
+                      id="tx-to"
+                      aria-invalid={!!fieldErrors.toAccountId}
+                      {...register('toAccountId')}
+                    >
+                      {destAccounts.map((account) => (
+                        <option key={account.id} value={account.id}>
+                          {account.name}
+                        </option>
+                      ))}
+                    </NativeSelect>
+                    {fieldErrors.toAccountId && (
+                      <p role="alert" className="text-sm text-destructive">
+                        {fieldErrors.toAccountId.message}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </>
+            )
           ) : (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="tx-account">
-                  {t.transactions.form.account}
-                </Label>
-                <NativeSelect
-                  id="tx-account"
-                  aria-invalid={!!fieldErrors.accountId}
-                  {...register('accountId')}
-                >
-                  {accounts.map((account) => (
-                    <option key={account.id} value={account.id}>
-                      {account.name}
-                    </option>
-                  ))}
-                </NativeSelect>
+            <>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="tx-account">
+                    {t.transactions.form.account}
+                  </Label>
+                  <NativeSelect
+                    id="tx-account"
+                    aria-invalid={!!fieldErrors.accountId}
+                    {...register('accountId')}
+                  >
+                    {accounts.map((account) => (
+                      <option key={account.id} value={account.id}>
+                        {account.name}
+                      </option>
+                    ))}
+                  </NativeSelect>
+                </div>
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="tx-category">
+                    {t.transactions.form.category}
+                  </Label>
+                  <NativeSelect id="tx-category" {...register('categoryId')}>
+                    <option value="">{t.transactions.form.noCategory}</option>
+                    {categoryOptions.map((category) => (
+                      <option key={category.id} value={category.id}>
+                        {category.parentId
+                          ? `— ${category.name}`
+                          : category.name}
+                      </option>
+                    ))}
+                  </NativeSelect>
+                </div>
               </div>
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="tx-category">
-                  {t.transactions.form.category}
-                </Label>
-                <NativeSelect id="tx-category" {...register('categoryId')}>
-                  <option value="">{t.transactions.form.noCategory}</option>
-                  {categoryOptions.map((category) => (
-                    <option key={category.id} value={category.id}>
-                      {category.parentId ? `— ${category.name}` : category.name}
-                    </option>
-                  ))}
-                </NativeSelect>
-              </div>
-            </div>
+              {type === 'EXPENSE' && !editing && (
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="tx-installments">
+                    {t.transactions.installments.label}
+                  </Label>
+                  <NativeSelect
+                    id="tx-installments"
+                    aria-invalid={!!fieldErrors.installments}
+                    {...register('installments' as never)}
+                  >
+                    <option value="">{t.transactions.installments.none}</option>
+                    {Array.from({ length: 23 }, (_, i) => i + 2).map((n) => (
+                      <option key={n} value={String(n)}>
+                        {t.transactions.installments.times(n)}
+                      </option>
+                    ))}
+                  </NativeSelect>
+                  <p className="text-xs text-muted-foreground">
+                    {t.transactions.installments.hint}
+                  </p>
+                </div>
+              )}
+            </>
           )}
 
           <label className="flex items-center gap-2 text-sm">
@@ -321,6 +433,26 @@ export function TransactionDialog({
             <Label htmlFor="tx-tags">{t.transactions.form.tags}</Label>
             <Input id="tx-tags" {...register('tags')} />
           </div>
+
+          {editing && isInstallment && (
+            <fieldset className="flex flex-col gap-1 rounded-lg border p-3">
+              <legend className="px-1 text-xs font-medium">
+                {t.transactions.scope.label}
+              </legend>
+              {(['one', 'future'] as const).map((option) => (
+                <label key={option} className="flex items-center gap-2 text-sm">
+                  <input
+                    type="radio"
+                    name="tx-scope"
+                    className="size-4 accent-primary"
+                    checked={scope === option}
+                    onChange={() => setScope(option)}
+                  />
+                  {t.transactions.scope[option]}
+                </label>
+              ))}
+            </fieldset>
+          )}
 
           {serverError && (
             <p role="alert" className="text-sm text-destructive">

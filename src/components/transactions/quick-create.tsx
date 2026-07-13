@@ -6,6 +6,7 @@ import {
   TransactionDialog,
   type AccountPickerOption,
   type CategoryPickerOption,
+  type WorkspacePickerOption,
 } from '@/components/transactions/transaction-dialog';
 
 function isTypingTarget(target: EventTarget | null): boolean {
@@ -26,10 +27,12 @@ export function QuickCreateTransaction({
   workspaceId,
   accounts,
   categories,
+  workspaces,
 }: {
   workspaceId: string;
   accounts: AccountPickerOption[];
   categories: CategoryPickerOption[];
+  workspaces?: WorkspacePickerOption[];
 }) {
   const [open, setOpen] = useState(false);
 
@@ -57,6 +60,7 @@ export function QuickCreateTransaction({
       workspaceId={workspaceId}
       accounts={accounts}
       categories={categories}
+      workspaces={workspaces}
       open={open}
       onOpenChange={setOpen}
     />

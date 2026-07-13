@@ -17,7 +17,7 @@ import { db } from '@/lib/db';
 import { periodTotals } from '@/lib/domain/balances';
 import { formatCents, formatCentsPlain } from '@/lib/money';
 import { loadPickerData } from '@/lib/picker-data';
-import { getCurrentWorkspace } from '@/lib/workspaces';
+import { getCurrentWorkspace, listUserWorkspaces } from '@/lib/workspaces';
 
 export const metadata: Metadata = {
   title: `${t.transactions.title} · ${t.app.name}`,
@@ -95,25 +95,31 @@ export default async function TransactionsPage({
     }),
   };
 
-  const [transactions, count, sums, pickers] = await Promise.all([
-    db.transaction.findMany({
-      where,
-      include: {
-        category: { select: { name: true, icon: true, color: true } },
-        account: { select: { name: true } },
-      },
-      orderBy: [{ date: 'desc' }, { createdAt: 'desc' }],
-      skip: (filters.pagina - 1) * PAGE_SIZE,
-      take: PAGE_SIZE,
-    }),
-    db.transaction.count({ where }),
-    db.transaction.groupBy({
-      by: ['type'],
-      where,
-      _sum: { amountCents: true },
-    }),
-    loadPickerData(workspace.id),
-  ]);
+  const [transactions, count, sums, pickers, userWorkspaces] =
+    await Promise.all([
+      db.transaction.findMany({
+        where,
+        include: {
+          category: { select: { name: true, icon: true, color: true } },
+          account: { select: { name: true } },
+        },
+        orderBy: [{ date: 'desc' }, { createdAt: 'desc' }],
+        skip: (filters.pagina - 1) * PAGE_SIZE,
+        take: PAGE_SIZE,
+      }),
+      db.transaction.count({ where }),
+      db.transaction.groupBy({
+        by: ['type'],
+        where,
+        _sum: { amountCents: true },
+      }),
+      loadPickerData(workspace.id),
+      listUserWorkspaces(),
+    ]);
+  const workspaceOptions = userWorkspaces.map(({ id, name }) => ({
+    id,
+    name,
+  }));
 
   // Totals over the WHOLE filtered set (not just the page); transfers ignored.
   const totals = periodTotals(
@@ -131,20 +137,32 @@ export default async function TransactionsPage({
         .filter((id): id is string => !!id),
     ),
   ];
+  // No workspace filter: cross-workspace transfers keep one leg elsewhere
+  // (the user necessarily has access to both sides).
   const legs = groupIds.length
     ? await db.transaction.findMany({
-        where: { transferGroupId: { in: groupIds }, workspaceId: workspace.id },
-        select: { transferGroupId: true, accountId: true, amountCents: true },
+        where: { transferGroupId: { in: groupIds } },
+        select: {
+          transferGroupId: true,
+          accountId: true,
+          amountCents: true,
+          workspaceId: true,
+        },
       })
     : [];
-  const transferAccounts = new Map<string, { from: string; to: string }>();
+  const transferAccounts = new Map<
+    string,
+    { from: string; to: string; workspaces: Set<string> }
+  >();
   for (const leg of legs) {
     const entry = transferAccounts.get(leg.transferGroupId!) ?? {
       from: '',
       to: '',
+      workspaces: new Set<string>(),
     };
     if (leg.amountCents < 0) entry.from = leg.accountId;
     else entry.to = leg.accountId;
+    entry.workspaces.add(leg.workspaceId);
     transferAccounts.set(leg.transferGroupId!, entry);
   }
 
@@ -161,11 +179,21 @@ export default async function TransactionsPage({
             {t.transactions.quickCreateHint}
           </p>
         </div>
-        <NewTransactionButton
-          workspaceId={workspace.id}
-          accounts={pickers.accounts}
-          categories={pickers.categories}
-        />
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            nativeButton={false}
+            render={<Link href="/transacoes/fixas" />}
+          >
+            {t.transactions.fixasLink}
+          </Button>
+          <NewTransactionButton
+            workspaceId={workspace.id}
+            accounts={pickers.accounts}
+            categories={pickers.categories}
+            workspaces={workspaceOptions}
+          />
+        </div>
       </header>
 
       <Card>
@@ -285,6 +313,9 @@ export default async function TransactionsPage({
                 categoryId: transaction.categoryId ?? '',
                 fromAccountId: legAccounts?.from ?? '',
                 toAccountId: legAccounts?.to ?? '',
+                installmentIndex: transaction.installmentIndex,
+                installmentTotal: transaction.installmentTotal,
+                crossWorkspace: (legAccounts?.workspaces.size ?? 0) > 1,
               };
               const signedCents =
                 transaction.type === 'INCOME'
@@ -350,6 +381,7 @@ export default async function TransactionsPage({
                       transaction={formValues}
                       accounts={pickers.accounts}
                       categories={pickers.categories}
+                      workspaces={workspaceOptions}
                     />
                   </div>
                 </div>
