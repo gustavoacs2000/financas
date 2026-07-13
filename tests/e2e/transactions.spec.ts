@@ -89,6 +89,10 @@ test('quick create with "n" opens the transaction dialog anywhere', async ({
   await page.getByLabel('Descrição').fill('Café');
   await page.getByLabel('Valor').fill('5,00');
   await page.getByRole('button', { name: 'Salvar' }).click();
+  // The dialog only closes after the server action commits.
+  await expect(
+    page.getByRole('heading', { name: 'Nova transação' }),
+  ).not.toBeVisible();
 
   await page.goto('/transacoes');
   await expect(page.getByText('Café').first()).toBeVisible();
