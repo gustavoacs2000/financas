@@ -23,6 +23,21 @@ export function formatCents(cents: number): string {
   return BRL_FORMATTER.format(cents / 100).replace(UNICODE_SPACES, ' ');
 }
 
+const PLAIN_FORMATTER = new Intl.NumberFormat('pt-BR', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+/** Formats cents without the currency symbol ("1.234,56") — for form inputs. */
+export function formatCentsPlain(cents: number): string {
+  if (!Number.isSafeInteger(cents)) {
+    throw new RangeError(
+      `formatCentsPlain expects a safe integer, got: ${cents}`,
+    );
+  }
+  return PLAIN_FORMATTER.format(cents / 100).replace(UNICODE_SPACES, ' ');
+}
+
 /**
  * Parses pt-BR money input ("R$ 1.234,56", "1234,56", "-12,5", "1234") into
  * integer cents. Throws on anything that is not a valid pt-BR amount.

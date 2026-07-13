@@ -1,6 +1,24 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatCents, parseCents } from '@/lib/money';
+import { formatCents, formatCentsPlain, parseCents } from '@/lib/money';
+
+describe('formatCentsPlain', () => {
+  it('formats without currency symbol', () => {
+    expect(formatCentsPlain(123456)).toBe('1.234,56');
+    expect(formatCentsPlain(0)).toBe('0,00');
+    expect(formatCentsPlain(-950)).toBe('-9,50');
+  });
+
+  it('rejects non-integer cents', () => {
+    expect(() => formatCentsPlain(10.5)).toThrow(RangeError);
+  });
+
+  it('round-trips through parseCents', () => {
+    for (const cents of [0, 1, 99, 100, 123456, -123456, 100000000]) {
+      expect(parseCents(formatCentsPlain(cents))).toBe(cents);
+    }
+  });
+});
 
 describe('formatCents', () => {
   it('formats zero', () => {
