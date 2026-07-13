@@ -129,6 +129,13 @@ export default async function AccountsPage({
                               {' · '}
                               {t.accounts.form.dueDay.toLowerCase()}{' '}
                               {account.dueDay}
+                              {' · '}
+                              <Link
+                                href={`/contas/${account.id}`}
+                                className="underline underline-offset-4 hover:text-foreground"
+                              >
+                                {t.accounts.invoicesLink}
+                              </Link>
                             </>
                           )}
                       </p>
