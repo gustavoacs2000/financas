@@ -3,7 +3,9 @@ import { redirect } from 'next/navigation';
 import { AppHeader } from '@/components/app-header';
 import { BottomBar } from '@/components/bottom-bar';
 import { Sidebar } from '@/components/sidebar';
+import { QuickCreateTransaction } from '@/components/transactions/quick-create';
 import { auth } from '@/lib/auth';
+import { loadPickerData } from '@/lib/picker-data';
 import { getCurrentWorkspace, listUserWorkspaces } from '@/lib/workspaces';
 
 export default async function AppLayout({
@@ -16,6 +18,9 @@ export default async function AppLayout({
 
   const workspaces = await listUserWorkspaces();
   const currentWorkspace = await getCurrentWorkspace(workspaces);
+  const pickers = currentWorkspace
+    ? await loadPickerData(currentWorkspace.id)
+    : { accounts: [], categories: [] };
 
   return (
     <div className="flex min-h-svh w-full">
@@ -35,6 +40,13 @@ export default async function AppLayout({
         <main className="flex-1 p-4 pb-24 md:p-8 md:pb-8">{children}</main>
       </div>
       <BottomBar />
+      {currentWorkspace && (
+        <QuickCreateTransaction
+          workspaceId={currentWorkspace.id}
+          accounts={pickers.accounts}
+          categories={pickers.categories}
+        />
+      )}
     </div>
   );
 }
