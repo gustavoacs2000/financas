@@ -558,6 +558,12 @@ export const ptBR = {
       'Importe extratos, exporte tudo o que está guardado ou apague sua conta.',
     dangerZone: 'Zona de risco',
   },
+  demo: {
+    title: 'Instância de demonstração.',
+    description:
+      'Não insira dados reais — tudo é apagado e recriado todos os dias.',
+    credentials: 'Use demo@grana.dev / demo1234 para entrar.',
+  },
   imports: {
     title: 'Importar extrato',
     subtitle: 'Traga lançamentos de um arquivo OFX ou CSV do seu banco.',
@@ -696,10 +702,6 @@ export const ptBR = {
     subtitle:
       'Organize contas, cartões, orçamentos e metas — com separação clara entre PF e PJ.',
     gettingStarted: 'Crie uma conta financeira para começar.',
-  },
-  underConstruction: {
-    title: 'Em construção',
-    description: 'Este módulo será implementado nas próximas fases do roadmap.',
   },
 } as const;
 

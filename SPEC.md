@@ -126,7 +126,7 @@ UX: responsivo mobile-first (uso diário é no celular), dark mode, navegação 
 | ORM | Prisma | Migrations e tipos seguros |
 | Auth | Auth.js v5 | Credentials + OAuth plugável |
 | UI | Tailwind CSS v4 + shadcn/ui | Rápido, acessível, bonito por padrão |
-| Gráficos | Recharts | Simples e suficiente |
+| Gráficos | CSS/SVG próprios | *Divergiu do plano:* os gráficos do MVP (barras, pizza, linha) são simples o bastante para serem renderizados no servidor com CSS e SVG. Evita ~150 kB de JS no cliente e uma dependência a mais. Recharts continua uma opção se surgir gráfico interativo. |
 | Validação | Zod (schemas compartilhados client/server) | Fonte única de validação |
 | Testes | Vitest + Playwright | Unit + e2e |
 | Deploy | Docker + docker-compose | Self-host em um comando |

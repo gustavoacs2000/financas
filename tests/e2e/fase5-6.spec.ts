@@ -78,5 +78,7 @@ test('dashboard and reports reflect a cleared expense', async ({ page }) => {
 
   await page.goto('/relatorios?aba=fluxo');
   const currentRow = page.locator('tbody tr').last();
-  await expect(currentRow.getByText('R$ 125,00')).toBeVisible();
+  // Exact: the same row also carries the net result as "-R$ 125,00", which a
+  // substring match would ambiguously hit.
+  await expect(currentRow.getByText('R$ 125,00', { exact: true })).toBeVisible();
 });

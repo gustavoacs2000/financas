@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 
+import { DemoBanner } from '@/components/demo-banner';
 import { ThemeProvider } from '@/components/theme-provider';
 import { t } from '@/i18n/pt-BR';
 
@@ -22,6 +23,7 @@ export default function RootLayout({
     <html lang="pt-BR" suppressHydrationWarning className="h-full antialiased">
       <body className="flex min-h-full flex-col">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+          <DemoBanner />
           {children}
         </ThemeProvider>
       </body>

@@ -24,6 +24,9 @@ jobs:
           --health-retries 10
     env:
       DATABASE_URL: postgresql://grana:grana@localhost:5432/grana
+      # Auth.js refuses to start without a secret; this one is CI-only.
+      AUTH_SECRET: ci-secret-not-used-anywhere-else-0123456789
+      AUTH_TRUST_HOST: 'true'
     steps:
       - uses: actions/checkout@v4
 
@@ -52,3 +55,17 @@ jobs:
 
       - name: Unit tests
         run: npm test
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: End-to-end tests
+        run: npm run test:e2e
+
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7

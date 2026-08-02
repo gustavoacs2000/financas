@@ -1,5 +1,7 @@
 # ROADMAP — Prompts para o Claude Code
 
+> **Status: fases 0–8 entregues.** A v0.1.0 cobre todo o MVP mais importação/exportação e o empacotamento de lançamento — veja o [CHANGELOG.md](CHANGELOG.md). Os itens que dependem de contas externas (deploy real na Vercel + Neon e a instância pública de demonstração) estão prontos no código: `vercel.json`, o botão de deploy no README e o endpoint de reset diário existem, mas ainda não foram publicados. O que vem a seguir está na seção v2, no fim deste arquivo.
+
 Uma fase por sessão. Cole o prompt, revise o resultado com os critérios de aceite, faça commit, só então avance. Se algo falhar, peça: *"Rode lint, typecheck e testes e corrija o que falhar antes de continuar."*
 
 Prompt útil para retomar qualquer sessão: *"Leia CLAUDE.md e SPEC.md. Estamos na Fase X do ROADMAP.md. Continue de onde parou."*

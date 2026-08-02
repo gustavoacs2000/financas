@@ -1,0 +1,26 @@
+name: Ideia ou melhoria
+description: Sugerir uma funcionalidade
+labels: ['enhancement']
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Que problema isso resolve
+      description: Descreva a situação real que hoje é difícil ou impossível. Foque no problema, não na solução.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Como você imagina a solução
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Escopo
+      options:
+        - label: Li a seção "Fora de escopo" do SPEC.md e isto não está lá.
+          required: true
