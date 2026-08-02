@@ -58,9 +58,13 @@ export const loginRateLimiter = new RateLimiter({
   windowMs: 15 * 60 * 1000,
 });
 
-/** Sign-ups: 5 per hour per IP, so an open instance cannot be flooded. */
+/**
+ * Sign-ups: 5 per hour per IP, so an open instance cannot be flooded.
+ * The browser suite provisions isolated users and explicitly opts into a
+ * higher test-only limit through Playwright's web-server environment.
+ */
 export const registerRateLimiter = new RateLimiter({
-  max: 5,
+  max: process.env.E2E_TEST === '1' ? 100 : 5,
   windowMs: 60 * 60 * 1000,
 });
 

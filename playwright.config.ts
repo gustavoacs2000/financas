@@ -20,6 +20,7 @@ export default defineConfig({
   webServer: {
     command: `npm run dev -- --port ${PORT}`,
     url: `http://localhost:${PORT}/login`,
+    env: { E2E_TEST: '1' },
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
   },

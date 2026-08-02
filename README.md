@@ -40,6 +40,7 @@ Abra http://localhost:3000.
 | `npm run lint`      | ESLint                      |
 | `npm run typecheck` | Checagem de tipos           |
 | `npm test`          | Testes unitários (Vitest)   |
+| `npm run test:e2e`  | Testes de navegador         |
 | `npm run format`    | Formata o código (Prettier) |
 
 ## Licença

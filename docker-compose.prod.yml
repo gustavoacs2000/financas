@@ -1,0 +1,56 @@
+# Production-ish self-host stack: app + database, one command.
+#   AUTH_SECRET=$(npx auth secret --raw) docker compose -f docker-compose.prod.yml up -d
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-grana}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-grana}
+      POSTGRES_DB: ${POSTGRES_DB:-grana}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-grana} -d ${POSTGRES_DB:-grana}']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # One-shot: applies migrations (and optionally the demo seed), then exits.
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: migrator
+    restart: 'no'
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-grana}:${POSTGRES_PASSWORD:-grana}@db:5432/${POSTGRES_DB:-grana}
+      # Set to 1 to load the demonstration dataset.
+      SEED_ON_START: ${SEED_ON_START:-0}
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runner
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-grana}:${POSTGRES_PASSWORD:-grana}@db:5432/${POSTGRES_DB:-grana}
+      # Required. Generate with: npx auth secret --raw
+      AUTH_SECRET: ${AUTH_SECRET:?defina AUTH_SECRET antes de subir}
+      AUTH_TRUST_HOST: 'true'
+      # Optional: public demo banner.
+      DEMO_MODE: ${DEMO_MODE:-0}
+    ports:
+      - '${APP_PORT:-3000}:3000'
+
+volumes:
+  db-data:
