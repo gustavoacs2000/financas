@@ -30,7 +30,14 @@ export const positiveMoneyInput = moneyInput.refine(
 /** Calendar date from <input type="date">, kept as "YYYY-MM-DD". */
 export const dateInput = z
   .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/, t.validation.dateRequired);
+  .regex(/^\d{4}-\d{2}-\d{2}$/, t.validation.dateRequired)
+  .refine((value) => {
+    const parsed = new Date(`${value}T00:00:00.000Z`);
+    return (
+      !Number.isNaN(parsed.getTime()) &&
+      parsed.toISOString().slice(0, 10) === value
+    );
+  }, t.validation.dateRequired);
 
 /**
  * Day of month (1-31) for credit-card closing/due days. Kept as string in

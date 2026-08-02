@@ -6,13 +6,12 @@ import { cache } from 'react';
 import { db } from '@/lib/db';
 import { loginSchema } from '@/lib/schemas/auth';
 
-/** Deduped per request: does the user behind the JWT still exist? */
-const userExists = cache(async (id: string): Promise<boolean> => {
-  const user = await db.user.findUnique({
+/** Deduped per request: refresh mutable profile data behind the JWT. */
+const loadSessionUser = cache(async (id: string) => {
+  return db.user.findUnique({
     where: { id },
-    select: { id: true },
+    select: { id: true, name: true, email: true },
   });
-  return !!user;
 });
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
@@ -50,10 +49,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.id = user.id;
         return token;
       }
-      // Self-heal stale sessions (user deleted, e.g. LGPD erase or re-seed):
-      // returning null invalidates the JWT and logs the browser out.
-      if (typeof token.id === 'string' && !(await userExists(token.id))) {
-        return null;
+      if (typeof token.id === 'string') {
+        const stored = await loadSessionUser(token.id);
+        // Self-heal stale sessions (user deleted, e.g. re-seed): returning
+        // null invalidates the JWT and logs the browser out.
+        if (!stored) return null;
+        token.name = stored.name;
+        token.email = stored.email;
       }
       return token;
     },
