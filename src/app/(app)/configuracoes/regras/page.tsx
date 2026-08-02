@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils';
 import { getCurrentWorkspace } from '@/lib/workspaces';
 
 export const metadata: Metadata = {
-  title: `${t.rules.title} · ${t.app.name}`,
+  title: t.rules.title,
 };
 
 export default async function RulesPage() {

@@ -1,14 +1,18 @@
 import type { NextConfig } from 'next';
 
+const isDev = process.env.NODE_ENV === 'development';
+
 /**
  * Security headers. The app never embeds third-party content and is served
  * from a single origin, so the policy can stay strict. `unsafe-inline` on
  * styles is required by Tailwind's injected style element; scripts allow
  * `unsafe-inline` because Next.js bootstraps hydration with inline scripts.
+ * React's dev build additionally needs `unsafe-eval` for its debugging tools —
+ * production never gets it.
  */
 const contentSecurityPolicy = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",

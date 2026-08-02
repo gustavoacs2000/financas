@@ -20,7 +20,7 @@ import { loadPickerData } from '@/lib/picker-data';
 import { getCurrentWorkspace, listUserWorkspaces } from '@/lib/workspaces';
 
 export const metadata: Metadata = {
-  title: `${t.transactions.title} · ${t.app.name}`,
+  title: t.transactions.title,
 };
 
 const PAGE_SIZE = 50;

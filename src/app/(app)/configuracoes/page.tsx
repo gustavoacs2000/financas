@@ -16,7 +16,7 @@ import { cn } from '@/lib/utils';
 import { listUserWorkspaces } from '@/lib/workspaces';
 
 export const metadata: Metadata = {
-  title: `${t.settings.title} · ${t.app.name}`,
+  title: t.settings.title,
 };
 
 export default async function SettingsPage() {

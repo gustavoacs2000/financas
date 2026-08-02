@@ -34,7 +34,7 @@ import { cn } from '@/lib/utils';
 import { getCurrentWorkspace } from '@/lib/workspaces';
 
 export const metadata: Metadata = {
-  title: `${t.budgets.title} · ${t.app.name}`,
+  title: t.budgets.title,
 };
 
 const MONTH_FORMATTER = new Intl.DateTimeFormat('pt-BR', {

@@ -15,7 +15,7 @@ import { loadPickerData } from '@/lib/picker-data';
 import { getCurrentWorkspace } from '@/lib/workspaces';
 
 export const metadata: Metadata = {
-  title: `${t.recurrences.title} · ${t.app.name}`,
+  title: t.recurrences.title,
 };
 
 const DATE_FORMATTER = new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC' });

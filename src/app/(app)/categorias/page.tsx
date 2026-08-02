@@ -17,7 +17,7 @@ import { db } from '@/lib/db';
 import { getCurrentWorkspace } from '@/lib/workspaces';
 
 export const metadata: Metadata = {
-  title: `${t.categories.title} · ${t.app.name}`,
+  title: t.categories.title,
 };
 
 interface CategoryRow {

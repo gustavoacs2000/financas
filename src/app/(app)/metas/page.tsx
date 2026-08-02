@@ -16,7 +16,7 @@ import { formatCents, formatCentsPlain } from '@/lib/money';
 import { getCurrentWorkspace } from '@/lib/workspaces';
 
 export const metadata: Metadata = {
-  title: `${t.goals.title} · ${t.app.name}`,
+  title: t.goals.title,
 };
 
 const DATE_FORMATTER = new Intl.DateTimeFormat('pt-BR', {

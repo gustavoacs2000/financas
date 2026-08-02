@@ -14,7 +14,7 @@ import { formatCents, formatCentsPlain } from '@/lib/money';
 import { getCurrentWorkspace } from '@/lib/workspaces';
 
 export const metadata: Metadata = {
-  title: `${t.accounts.title} · ${t.app.name}`,
+  title: t.accounts.title,
 };
 
 export default async function AccountsPage({

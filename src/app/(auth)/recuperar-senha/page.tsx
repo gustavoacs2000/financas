@@ -12,7 +12,7 @@ import {
 import { t } from '@/i18n/pt-BR';
 
 export const metadata: Metadata = {
-  title: `${t.auth.reset.title} · ${t.app.name}`,
+  title: t.auth.reset.title,
 };
 
 export default function ResetPasswordPage() {

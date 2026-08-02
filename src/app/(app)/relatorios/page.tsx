@@ -24,7 +24,7 @@ import { cn } from '@/lib/utils';
 import { getCurrentWorkspace, listUserWorkspaces } from '@/lib/workspaces';
 
 export const metadata: Metadata = {
-  title: `${t.reports.title} · ${t.app.name}`,
+  title: t.reports.title,
 };
 
 type ReportTab = 'fluxo' | 'categorias' | 'patrimonio' | 'consolidado';

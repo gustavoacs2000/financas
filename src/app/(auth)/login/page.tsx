@@ -14,7 +14,7 @@ import { t } from '@/i18n/pt-BR';
 import { googleEnabled } from '@/lib/auth';
 
 export const metadata: Metadata = {
-  title: `${t.auth.login.title} · ${t.app.name}`,
+  title: t.auth.login.title,
 };
 
 export default function LoginPage() {

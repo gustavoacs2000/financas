@@ -12,7 +12,7 @@ import {
 import { t } from '@/i18n/pt-BR';
 
 export const metadata: Metadata = {
-  title: `${t.auth.register.title} · ${t.app.name}`,
+  title: t.auth.register.title,
 };
 
 export default function RegisterPage() {

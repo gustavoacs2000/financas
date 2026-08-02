@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils';
 import { getCurrentWorkspace } from '@/lib/workspaces';
 
 export const metadata: Metadata = {
-  title: `${t.imports.title} · ${t.app.name}`,
+  title: t.imports.title,
 };
 
 export default async function ImportPage() {
