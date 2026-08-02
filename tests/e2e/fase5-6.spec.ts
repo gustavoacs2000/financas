@@ -27,6 +27,10 @@ async function createAccount(page: Page) {
   await page.getByLabel('Nome').fill('Banco Dashboard');
   await page.getByLabel('Saldo inicial').fill('1.000,00');
   await page.getByRole('button', { name: 'Criar conta' }).click();
+  // Callers navigate straight after this; a goto mid-action cancels the save.
+  await expect(
+    page.getByRole('listitem').getByText('Banco Dashboard'),
+  ).toBeVisible();
 }
 
 test('create goal → add contribution → progress and projection update', async ({
@@ -71,6 +75,10 @@ test('dashboard and reports reflect a cleared expense', async ({ page }) => {
   await page.getByLabel('Descrição').fill('Despesa Dashboard E2E');
   await page.getByLabel('Valor').fill('125,00');
   await page.getByRole('button', { name: 'Salvar' }).click();
+  // Navigating away before the server action settles cancels it, which loses
+  // the transaction. Wait for the dialog to close first.
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(page.getByText('Despesa Dashboard E2E')).toBeVisible();
 
   await page.goto('/');
   await expect(page.getByText('R$ 875,00').first()).toBeVisible();

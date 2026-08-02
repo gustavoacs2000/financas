@@ -108,6 +108,8 @@ test('card expense lands on the right invoice by closing day', async ({
     .getByLabel('Conta', { exact: true })
     .selectOption({ label: 'Cartão Roxo' });
   await page.getByRole('button', { name: 'Salvar' }).click();
+  // Let the save settle before navigating: a goto mid-action cancels it.
+  await expect(page.getByRole('dialog')).toBeHidden();
   // The list defaults to the current month, so ask for the range this test
   // writes into — otherwise the assertion only passes during July 2026.
   await page.goto('/transacoes?de=2026-07-01&ate=2026-07-31');

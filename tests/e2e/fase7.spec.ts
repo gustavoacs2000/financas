@@ -140,7 +140,7 @@ test('CSV import maps columns and skips unreadable rows', async ({ page }) => {
   await page.getByRole('button', { name: 'Continuar' }).click();
 
   await expect(
-    page.getByText('1 linhas não puderam ser lidas e foram ignoradas'),
+    page.getByText('1 linha não pôde ser lida e foi ignorada'),
   ).toBeVisible();
   await expect(page.getByText('2 lançamentos serão importados')).toBeVisible();
   await page.getByRole('button', { name: 'Importar selecionados' }).click();
