@@ -5,8 +5,13 @@ import { revalidatePath } from 'next/cache';
 
 import { t } from '@/i18n/pt-BR';
 import { requireUser } from '@/lib/authz';
+import { signOut } from '@/lib/auth';
 import { db } from '@/lib/db';
-import { passwordChangeSchema, profileSchema } from '@/lib/schemas/settings';
+import {
+  deleteAccountSchema,
+  passwordChangeSchema,
+  profileSchema,
+} from '@/lib/schemas/settings';
 
 export interface ActionResult {
   error?: string;
@@ -50,5 +55,44 @@ export async function changePasswordAction(
     where: { id: user.id },
     data: { passwordHash: await argon2.hash(parsed.data.newPassword) },
   });
+  return {};
+}
+
+/**
+ * Right to erasure (LGPD): deletes the user and everything cascading from
+ * them — owned workspaces with their accounts, transactions, budgets, goals
+ * and invoices — then ends the session. Irreversible by design.
+ */
+export async function deleteAccountAction(
+  input: unknown,
+): Promise<ActionResult> {
+  const user = await requireUser();
+  const parsed = deleteAccountSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      error: parsed.error.issues[0]?.message ?? t.deleteAccount.errors.failed,
+    };
+  }
+
+  const stored = await db.user.findUnique({
+    where: { id: user.id },
+    select: { passwordHash: true },
+  });
+  if (
+    !stored ||
+    !(await argon2.verify(stored.passwordHash, parsed.data.password))
+  ) {
+    return { error: t.deleteAccount.errors.wrongPassword };
+  }
+
+  try {
+    await db.user.delete({ where: { id: user.id } });
+  } catch {
+    return { error: t.deleteAccount.errors.failed };
+  }
+
+  // Clears the session cookie and redirects; throws NEXT_REDIRECT internally,
+  // so it must be the last statement.
+  await signOut({ redirectTo: '/login' });
   return {};
 }

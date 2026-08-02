@@ -1,14 +1,18 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 
 import {
   PasswordSettingsForm,
   ProfileSettingsForm,
 } from '@/components/settings/account-settings';
+import { DeleteAccountSection } from '@/components/settings/delete-account';
 import { ThemeToggle } from '@/components/theme-toggle';
+import { buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { t } from '@/i18n/pt-BR';
 import { requireUser } from '@/lib/authz';
 import { db } from '@/lib/db';
+import { cn } from '@/lib/utils';
 import { listUserWorkspaces } from '@/lib/workspaces';
 
 export const metadata: Metadata = {
@@ -97,6 +101,59 @@ export default async function SettingsPage() {
               </li>
             ))}
           </ul>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{t.settings.data}</CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-4">
+          <p className="text-sm text-muted-foreground">{t.settings.dataHint}</p>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              href="/configuracoes/importar"
+              className={cn(buttonVariants({ variant: 'outline' }))}
+            >
+              {t.imports.open}
+            </Link>
+            <Link
+              href="/configuracoes/regras"
+              className={cn(buttonVariants({ variant: 'outline' }))}
+            >
+              {t.rules.title}
+            </Link>
+          </div>
+          <div className="flex flex-col gap-2 border-t pt-4">
+            <p className="text-sm font-medium">{t.exports.title}</p>
+            <p className="text-sm text-muted-foreground">{t.exports.hint}</p>
+            <div className="flex flex-wrap gap-2">
+              {/* Plain links: the route streams a file download, no JS needed. */}
+              <a
+                href="/api/exportar?formato=json"
+                className={cn(buttonVariants({ variant: 'outline' }))}
+              >
+                {t.exports.json}
+              </a>
+              <a
+                href="/api/exportar?formato=csv"
+                className={cn(buttonVariants({ variant: 'outline' }))}
+              >
+                {t.exports.csv}
+              </a>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card className="border-destructive/40">
+        <CardHeader>
+          <CardTitle className="text-destructive">
+            {t.settings.dangerZone}
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <DeleteAccountSection />
         </CardContent>
       </Card>
     </div>
