@@ -63,7 +63,7 @@ export async function changePasswordAction(
  * them — owned workspaces with their accounts, transactions, budgets, goals
  * and invoices — then ends the session. Irreversible by design.
  */
-export async function deleteAccountAction(
+export async function deleteUserAccountAction(
   input: unknown,
 ): Promise<ActionResult> {
   const user = await requireUser();

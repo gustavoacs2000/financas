@@ -10,7 +10,7 @@ import {
   type ActionError,
 } from '@/lib/credentials-sign-in';
 import { db } from '@/lib/db';
-import { loginRateLimiter } from '@/lib/rate-limit';
+import { loginRateLimiter, registerRateLimiter } from '@/lib/rate-limit';
 import { loginSchema, registerSchema } from '@/lib/schemas/auth';
 import { createWorkspaceWithDefaultCategories } from '@/lib/workspace-setup';
 
@@ -31,6 +31,10 @@ export async function registerAction(input: unknown): Promise<ActionError> {
   const parsed = registerSchema.safeParse(input);
   if (!parsed.success) return { error: t.auth.errors.generic };
   const { name, email, password } = parsed.data;
+
+  if (!registerRateLimiter.consume(await clientIp()).ok) {
+    return { error: t.auth.errors.tooManyAttempts };
+  }
 
   const existing = await db.user.findUnique({ where: { email } });
   if (existing) return { error: t.auth.errors.emailTaken };

@@ -15,7 +15,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { t } from '@/i18n/pt-BR';
-import { deleteAccountAction } from '@/lib/actions/settings';
+import { deleteUserAccountAction } from '@/lib/actions/settings';
 import {
   deleteAccountSchema,
   type DeleteAccountInput,
@@ -37,7 +37,7 @@ export function DeleteAccountSection() {
   const onSubmit = handleSubmit(async (values) => {
     setServerError(null);
     // On success the action redirects, so control never returns here.
-    const result = await deleteAccountAction(values);
+    const result = await deleteUserAccountAction(values);
     if (result?.error) setServerError(result.error);
   });
 

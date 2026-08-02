@@ -57,3 +57,15 @@ export const loginRateLimiter = new RateLimiter({
   max: 5,
   windowMs: 15 * 60 * 1000,
 });
+
+/** Sign-ups: 5 per hour per IP, so an open instance cannot be flooded. */
+export const registerRateLimiter = new RateLimiter({
+  max: 5,
+  windowMs: 60 * 60 * 1000,
+});
+
+/** Exports: 10 per hour per user — each one reads the user's whole dataset. */
+export const exportRateLimiter = new RateLimiter({
+  max: 10,
+  windowMs: 60 * 60 * 1000,
+});
